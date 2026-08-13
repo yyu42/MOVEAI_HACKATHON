@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PalletFlow AI</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 36px 20px;
+      color: #111827;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: white;
+      border-radius: 18px;
+      padding: 30px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 34px;
+    }
+
+    .subtitle {
+      color: #6b7280;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .section {
+      background: white;
+      border-radius: 18px;
+      padding: 26px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 22px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .card {
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .label {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 8px;
+    }
+
+    .value {
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 105px;
+      padding: 16px;
+      font-size: 16px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    textarea:focus {
+      outline: 2px solid #111827;
+      border-color: transparent;
+    }
+
+    .examples {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .example-button {
+      border: 1px solid #d1d5db;
+      background: white;
+      padding: 9px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .example-button:hover {
+      background: #f3f4f6;
+    }
+
+    .analyze {
+      width: 100%;
+      margin-top: 16px;
+      padding: 15px;
+      background: #111827;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .analyze:hover {
+      background: #1f2937;
+    }
+
+    .analyze:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .result {
+      display: none;
+    }
+
+    .extracted {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .extracted .card {
+      background: #f9fafb;
+    }
+
+    .danger {
+      color: #dc2626;
+    }
+
+    .success {
+      color: #059669;
+    }
+
+    .warning {
+      color: #d97706;
+    }
+
+    .arrow {
+      text-align: center;
+      font-size: 28px;
+      margin: 10px 0;
+      color: #9ca3af;
+    }
+
+    .comparison {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .compare-card {
+      text-align: center;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 22px;
+    }
+
+    .compare-card .number {
+      font-size: 42px;
+      font-weight: 800;
+      margin-top: 8px;
+    }
+
+    .action-card {
+      margin-top: 14px;
+      padding: 18px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+    }
+
+    .action-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    #errorBox {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    @media (max-width: 750px) {
+      .grid,
+      .extracted {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .comparison {
+        grid-template-columns: 1fr;
+      }
+
+      .comparison .arrow {
+        transform: rotate(90deg);
+      }
+    }
+.voice-button {
+  margin-top: 12px;
+  padding: 12px 18px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: white;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.voice-button:hover {
+  background: #f3f4f6;
+}
+
+.voice-button.listening {
+  background: #fee2e2;
+  border-color: #ef4444;
+  color: #b91c1c;
+}
+
+.voice-status {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #6b7280;
+}
+/* ===== PalletFlow Spatial Grid Heatmap ===== */
+
+.heatmap-layout {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 22px;
+}
+
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  background: #eef0f3;
+  padding: 14px;
+  border-radius: 16px;
+}
+
+.heatmap-cell {
+  min-height: 115px;
+  border-radius: 12px;
+  padding: 14px;
+  cursor: pointer;
+  border: 3px solid transparent;
+  transition: 0.15s;
+}
+
+.heatmap-cell:hover {
+  transform: translateY(-2px);
+}
+
+.heatmap-cell.selected {
+  border-color: #111827;
+}
+
+/* 수급 상태별 색상 */
+
+.heatmap-cell.CRITICAL {
+  background: #fecaca;
+}
+
+.heatmap-cell.WARNING {
+  background: #fed7aa;
+}
+
+.heatmap-cell.STABLE {
+  background: #bbf7d0;
+}
+
+.heatmap-cell.SURPLUS {
+  background: #bfdbfe;
+}
+
+/* Grid 내부 글자 */
+
+.cell-id {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.cell-ratio {
+  font-size: 27px;
+  font-weight: 800;
+  margin-top: 13px;
+}
+
+.cell-status {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+/* Heatmap 범례 */
+
+.heatmap-legend {
+  margin-top: 12px;
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+/* 선택된 Grid 상세정보 */
+
+.selected-grid-panel {
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 22px;
+  background: #f9fafb;
+}
+
+.selected-grid-title {
+  font-size: 30px;
+  font-weight: 800;
+  margin-top: 6px;
+}
+
+.selected-center {
+  margin-top: 6px;
+  color: #6b7280;
+}
+
+.selected-stats {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.selected-stats div {
+  background: white;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+}
+
+.selected-stats span {
+  display: block;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.selected-stats strong {
+  display: block;
+  margin-top: 5px;
+  font-size: 22px;
+}
+
+.selected-status {
+  margin-top: 18px;
+  padding: 13px;
+  text-align: center;
+  border-radius: 10px;
+  font-weight: 800;
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* 작은 화면 대응 */
+
+@media (max-width: 750px) {
+  .heatmap-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+#logisticsMap {
+  width: 100%;
+  height: 520px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+  margin-bottom: 16px;
+}
+
+  </style>
+
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
+<script
+  src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+</head>
+
+<body>
+  <div class="container">
+
+    <div class="header">
+      <h1>🚚 PalletFlow AI</h1>
+      <p class="subtitle">
+        현장 기사의 실시간 제보를 구조화하여 기존 수급 예측을 보정하고,
+        물류 운영 의사결정을 지원하는 Voice Fusion MVP
+      </p>
+    </div>
+<div class="section">
+  <h2>🗺 Spatial Grid Analysis</h2>
+  <p style="color:#6b7280;">
+    TGNet 기반 지역별 수급 예측 · Voice Mesh 실시간 보정
+  </p>
+
+  <div class="heatmap-layout">
+
+    <!-- 왼쪽: Grid Heatmap -->
+    <div>
+
+	<div id="logisticsMap"></div>
+      <div id="heatmapGrid" class="heatmap-grid">
+        <!-- API에서 9개 Grid를 자동 생성 -->
+      </div>
+
+      <div class="heatmap-legend">
+        <span>🔴 심각한 부족</span>
+        <span>🟠 부족</span>
+        <span>🟢 정상</span>
+        <span>🔵 공급 여유</span>
+      </div>
+    </div>
+
+    <!-- 오른쪽: 선택 Grid 정보 -->
+    <div class="selected-grid-panel">
+
+      <div class="label">SELECTED CELL</div>
+
+      <div id="selectedGridId" class="selected-grid-title">
+        Grid_24_18
+      </div>
+
+      <div id="selectedCenterName" class="selected-center">
+        평택 물류단지 Sector B
+      </div>
+
+      <div style="margin-top:22px;">
+  <div class="label" style="font-weight:700;">
+    CURRENT
+  </div>
+
+  <div class="selected-stats">
+    <div>
+      <span>현재 수요</span>
+      <strong id="selectedDemand">50</strong>
+    </div>
+
+    <div>
+      <span>현재 공급</span>
+      <strong id="selectedSupply">20</strong>
+    </div>
+
+    <div>
+      <span>현재 부족률</span>
+      <strong id="selectedShortage">60%</strong>
+    </div>
+
+    <div>
+      <span>예측 불확실성</span>
+      <strong id="selectedUncertainty">65%</strong>
+    </div>
+  </div>
+</div>
+
+
+<div style="margin-top:24px;">
+  <div class="label" style="font-weight:700;">
+    +30 MIN FORECAST
+  </div>
+
+  <div class="selected-stats">
+    <div>
+      <span>예측 수요</span>
+      <strong id="forecastDemand">55</strong>
+    </div>
+
+    <div>
+      <span>예측 공급</span>
+      <strong id="forecastSupply">19</strong>
+    </div>
+
+    <div style="grid-column: span 2;">
+      <span>예측 부족률</span>
+      <strong id="forecastShortage">66%</strong>
+    </div>
+  </div>
+</div>
+
+
+<div style="
+  margin-top:20px;
+  padding:16px;
+  border-radius:12px;
+  background:#f8fafc;
+  border:1px solid #e5e7eb;
+">
+  <div class="label">
+    SHORTAGE GRADIENT
+  </div>
+
+  <div
+    id="shortageGradient"
+    style="
+      font-size:28px;
+      font-weight:800;
+      margin-top:5px;
+    ">
+    ▲ +6%p
+  </div>
+
+  <div
+    id="gradientMessage"
+    style="
+      margin-top:6px;
+      color:#6b7280;
+      font-size:13px;
+    ">
+    수급 불균형 악화 예상
+  </div>
+</div>
+
+      <div id="selectedStatus" class="selected-status">
+        CRITICAL
+      </div>
+
+    </div>
+  </div>
+</div>
+
+    <div class="section">
+      <h2>① 기존 수급 예측</h2>
+
+      <div class="grid">
+        <div class="card">
+          <div class="label">예상 수요</div>
+          <div class="value">50</div>
+        </div>
+
+        <div class="card">
+          <div class="label">예상 공급</div>
+          <div class="value">20</div>
+        </div>
+
+        <div class="card">
+          <div class="label">공급 부족률</div>
+          <div class="value">60%</div>
+        </div>
+
+        <div class="card">
+          <div class="label">예측 불확실성</div>
+          <div class="value">65%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>② 기사 현장 제보</h2>
+
+      <textarea id="spokenText">평택 3번 도크가 고장 나서 40분 지연될 것 같아.</textarea>
+
+<button
+  id="voiceButton"
+  class="voice-button"
+  onclick="startVoiceInput()">
+  🎙️ 음성 제보 시작
+</button>
+
+<div id="voiceStatus" class="voice-status">
+  마이크 버튼을 누르고 현장 상황을 말해주세요.
+</div>
+
+<div class="examples">
+  <button
+    class="example-button"
+    onclick="setExample('평택 3번 도크가 고장 나서 40분 지연될 것 같아.')">
+    🚨 도크 장애
+  </button>
+
+  <button
+    class="example-button"
+    onclick="setExample('도로가 조금 막혀서 10분 정도 늦을 것 같아.')">
+    🚗 경미한 지연
+  </button>
+
+  <button
+    class="example-button"
+    onclick="setExample('예정보다 빨리 도착할 것 같아. 팔레트 10개 여유 있어.')">
+    📦 팔레트 여유
+  </button>
+</div>
+
+      <button id="analyzeButton" class="analyze" onclick="analyze()">
+        AI 분석 실행
+      </button>
+
+      <div id="errorBox"></div>
+    </div>
+
+    <div id="result" class="result">
+
+      <div class="section">
+        <h2>③ 현장정보 추출</h2>
+
+        <div class="extracted">
+          <div class="card">
+            <div class="label">예상 지연시간</div>
+            <div id="delay" class="value">-</div>
+          </div>
+
+          <div class="card">
+            <div class="label">도크 장애</div>
+            <div id="dockIssue" class="value">-</div>
+          </div>
+
+          <div class="card">
+            <div class="label">가용 팔레트</div>
+            <div id="palletCount" class="value">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>④ 수급 예측 보정</h2>
+
+        <div class="comparison">
+          <div class="compare-card">
+            <div class="label">기존 공급 부족률</div>
+            <div id="originalShortage" class="number">60%</div>
+          </div>
+
+          <div class="arrow">→</div>
+
+          <div class="compare-card">
+            <div class="label">현장정보 반영 후</div>
+            <div id="correctedShortage" class="number">-</div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <div class="label">예측 불확실성 감소</div>
+            <div id="uncertainty" class="value success">-</div>
+          </div>
+
+          <div class="card">
+            <div class="label">기사 데이터 기여 보상</div>
+            <div id="reward" class="value">-</div>
+          </div>
+
+          <div class="card" style="grid-column: span 2;">
+            <div class="label">PalletFlow 시스템 판단</div>
+            <div id="status" class="value">-</div>
+          </div>
+        </div>
+
+        <div class="action-card">
+          <div class="action-title">권고 조치</div>
+          <div id="action">-</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<div id="recoverySection" class="section" style="display:none;">
+
+  <h2>⑤ 🚛 Dynamic Recovery</h2>
+
+  <p style="color:#6b7280;">
+    수급 부족 Grid와 복귀 공차의 위치·동선 적합도를 기반으로
+    회수 차량과 동적 인센티브를 자동 추천합니다.
+  </p>
+
+  <div class="grid">
+
+    <div class="card">
+      <div class="label">추천 공차</div>
+      <div id="recommendedTruck" class="value">
+        -
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">현재 거리</div>
+      <div id="truckDistance" class="value">
+        -
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">회수 가능 팔레트</div>
+      <div id="truckCapacity" class="value">
+        -
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">Dynamic Recovery Reward</div>
+      <div id="recoveryReward" class="value success">
+        -
+      </div>
+    </div>
+
+  </div>
+
+  <div
+    style="
+      margin-top:18px;
+      padding:18px;
+      border-radius:12px;
+      background:#f8fafc;
+      border:1px solid #e5e7eb;
+    "
+  >
+    <strong>AI Recovery Recommendation</strong>
+
+    <div
+      id="recoveryMessage"
+      style="margin-top:8px; color:#4b5563;"
+    >
+      -
+    </div>
+  </div>
+
+</div>
+
+<script>
+
+let logisticsMap;
+
+function initializeLogisticsMap() {
+  logisticsMap = L.map("logisticsMap").setView(
+    [36.99, 127.10],
+    12
+  );
+
+  L.tileLayer(
+    "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }
+  ).addTo(logisticsMap);
+}
+
+let gridOverlayLayer = null;
+
+function getGridColor(status) {
+  if (status === "CRITICAL") return "#ef4444";
+  if (status === "WARNING") return "#f59e0b";
+  if (status === "SURPLUS") return "#3b82f6";
+  return "#22c55e";
+}
+
+function renderMapGridOverlay() {
+  if (!logisticsMap || !heatmapData.length) return;
+
+  if (gridOverlayLayer) {
+    logisticsMap.removeLayer(gridOverlayLayer);
+  }
+
+  gridOverlayLayer = L.layerGroup();
+
+  // ==========================================
+  // TGNet-style 50 x 50 Spatial Grid
+  // ==========================================
+
+  const GRID_SIZE = 50;
+
+  // 평택 중심 시연 영역
+  const south = 36.90;
+  const north = 37.08;
+  const west = 126.95;
+  const east = 127.20;
+
+  const latStep = (north - south) / GRID_SIZE;
+  const lngStep = (east - west) / GRID_SIZE;
+
+  // 기존 3x3 예측값을 공간 anchor로 사용
+  const anchors = heatmapData.map((grid, index) => {
+    const row = Math.floor(index / 3);
+    const col = index % 3;
+
+    return {
+      row: row * 24.5,
+      col: col * 24.5,
+      shortage: grid.forecast_shortage_ratio_30m || 0,
+      gradient: grid.shortage_gradient || 0
+    };
+  });
+
+  // 주변 anchor 값을 거리 기반으로 보간
+  function interpolateForecast(row, col) {
+    let weightedValue = 0;
+    let totalWeight = 0;
+
+    anchors.forEach(anchor => {
+      const distance = Math.sqrt(
+        Math.pow(row - anchor.row, 2) +
+        Math.pow(col - anchor.col, 2)
+      );
+
+      const weight = 1 / Math.pow(distance + 1, 1.7);
+
+      weightedValue +=
+        (anchor.shortage + anchor.gradient * 0.35) * weight;
+
+      totalWeight += weight;
+    });
+
+    return Math.max(
+      0,
+      Math.min(1, weightedValue / totalWeight)
+    );
+  }
+
+  // 부족률 → 연속 gradient 색상
+  function getForecastGradientColor(value) {
+    if (value < 0.20) {
+      return "#3b82f6"; // 공급 여유
+    }
+
+    if (value < 0.35) {
+      return "#22c55e"; // 안정
+    }
+
+    if (value < 0.60) {
+      return "#f59e0b"; // 부족
+    }
+
+    return "#ef4444"; // 심각한 부족
+  }
+
+  for (let row = 0; row < GRID_SIZE; row++) {
+    for (let col = 0; col < GRID_SIZE; col++) {
+
+      const cellId =
+ 	 `TG_${String(row).padStart(2, "0")}_${String(col).padStart(2, "0")}`;
+
+	let forecast = interpolateForecast(row, col);
+
+	if (tgCellOverrides[cellId] !== undefined) {
+  forecast = tgCellOverrides[cellId];
+}
+
+      const cellSouth = south + row * latStep;
+      const cellNorth = cellSouth + latStep;
+
+      const cellWest = west + col * lngStep;
+      const cellEast = cellWest + lngStep;
+
+  
+
+      const rectangle = L.rectangle(
+        [
+          [cellSouth, cellWest],
+          [cellNorth, cellEast]
+        ],
+        {
+          stroke: true,
+	color: "#ffffff",
+	weight: 0.12,
+	opacity: 0.35,
+
+	fillColor:
+  		getForecastGradientColor(forecast),
+
+	fillOpacity: 0.38,
+
+          interactive: true
+        }
+      );
+
+      rectangle.bindTooltip(
+        `
+        <b>${cellId}</b><br>
+        +30분 예상 부족률:
+        ${Math.round(forecast * 100)}%<br>
+        Spatial Tensor Cell:
+        [${row}, ${col}]
+        `,
+        {
+          sticky: true
+        }
+      );
+
+rectangle.on("click", function() {
+  const syntheticGrid = {
+    grid_id: cellId,
+    center_name: "Pyeongtaek Spatial Cell",
+    demand: Math.round(40 + forecast * 20),
+    supply: Math.round(40 - forecast * 15),
+    shortage_ratio: Math.max(0, forecast - 0.06),
+    uncertainty: 0.45,
+
+    forecast_demand_30m: Math.round(44 + forecast * 22),
+    forecast_supply_30m: Math.round(38 - forecast * 12),
+    forecast_shortage_ratio_30m: forecast,
+    shortage_gradient: Math.max(
+      -0.2,
+      Math.min(0.2, forecast - 0.5)
+    )
+  };
+
+  selectedGrid = cellId;
+
+  showGridDetails(syntheticGrid);
+});
+
+      rectangle.addTo(gridOverlayLayer);
+    }
+  }
+
+  gridOverlayLayer.addTo(logisticsMap);
+}
+
+let selectedGrid = "Grid_24_18";
+let heatmapData = [];
+let tgCellOverrides = {};
+
+async function loadHeatmap() {
+  try {
+    const response = await fetch("/api/v1/grid/heatmap");
+    const data = await response.json();
+// 50x50 TG Cell이 선택된 경우
+// Voice Mesh 보정 결과를 해당 셀에 직접 반영
+if (selectedGrid.startsWith("TG_")) {
+
+  tgCellOverrides[selectedGrid] =
+    data.corrected_shortage_ratio;
+
+  renderMapGridOverlay();
+}
+
+// Dynamic Recovery UI
+const recoverySection =
+    document.getElementById("recoverySection");
+
+if (data.recommended_truck_id) {
+
+    recoverySection.style.display = "block";
+
+    document.getElementById("recommendedTruck").innerText =
+        data.recommended_truck_id;
+
+    document.getElementById("truckDistance").innerText =
+        data.recommended_truck_distance_km + " km";
+
+    document.getElementById("truckCapacity").innerText =
+        data.recommended_capacity_pallets + "개";
+
+    document.getElementById("recoveryReward").innerText =
+        "+" + data.recovery_reward.toLocaleString() + "원";
+
+    document.getElementById("recoveryMessage").innerText =
+        data.recommended_truck_id +
+        " 차량을 현재 부족 Grid로 우회 배차하고 " +
+        data.recommended_capacity_pallets +
+        "개의 팔레트 회수를 권고합니다.";
+
+} else {
+
+    recoverySection.style.display = "none";
+}
+
+    heatmapData = data.grids;
+
+renderHeatmap();
+renderMapGridOverlay();
+
+    const defaultGrid = heatmapData.find(
+      grid => grid.grid_id === selectedGrid
+    );
+
+    if (defaultGrid) {
+      showGridDetails(defaultGrid);
+    }
+
+  } catch (error) {
+    console.error("Heatmap 데이터 로드 실패:", error);
+  }
+}
+
+
+function renderHeatmap() {
+  const container = document.getElementById("heatmapGrid");
+
+  container.innerHTML = "";
+
+  heatmapData.forEach(grid => {
+
+    const forecastShortage =
+      grid.forecast_shortage_ratio_30m;
+
+    const forecastSurplus = Math.max(
+      0,
+      (
+        grid.forecast_supply_30m
+        - grid.forecast_demand_30m
+      ) / grid.forecast_demand_30m
+    );
+
+    // 30분 후 예측을 기준으로 상태 결정
+    let forecastStatus = "STABLE";
+
+    if (forecastShortage >= 0.6) {
+      forecastStatus = "CRITICAL";
+    } else if (forecastShortage >= 0.3) {
+      forecastStatus = "WARNING";
+    } else if (forecastSurplus >= 0.2) {
+      forecastStatus = "SURPLUS";
+    }
+
+    const gradientPercent =
+      Math.round(grid.shortage_gradient * 100);
+
+    let gradientText = "→ 0%p";
+
+    if (gradientPercent > 0) {
+      gradientText = "▲ +" + gradientPercent + "%p";
+    } else if (gradientPercent < 0) {
+      gradientText = "▼ " + gradientPercent + "%p";
+    }
+
+    const cell = document.createElement("div");
+
+    cell.className =
+      "heatmap-cell "
+      + forecastStatus
+      + (
+        grid.grid_id === selectedGrid
+          ? " selected"
+          : ""
+      );
+
+    cell.innerHTML = `
+      <div class="cell-id">
+        ${grid.grid_id}
+      </div>
+
+      <div class="cell-ratio">
+        ${Math.round(
+          forecastShortage * 100
+        )}%
+      </div>
+
+      <div class="cell-status">
+        ${forecastStatus}
+      </div>
+
+      <div style="
+        margin-top:8px;
+        font-size:12px;
+        font-weight:700;
+      ">
+        ${gradientText}
+      </div>
+
+      <div style="
+        margin-top:3px;
+        font-size:10px;
+        color:#6b7280;
+      ">
+        30 MIN FORECAST
+      </div>
+    `;
+
+    cell.onclick = function() {
+      selectedGrid = grid.grid_id;
+
+      renderHeatmap();
+      showGridDetails(grid);
+    };
+
+    container.appendChild(cell);
+  });
+}
+
+function showGridDetails(grid) {
+
+  // 선택 Grid 기본 정보
+  document.getElementById("selectedGridId").innerText =
+    grid.grid_id;
+
+  document.getElementById("selectedCenterName").innerText =
+    grid.center_name;
+
+
+  // CURRENT
+  document.getElementById("selectedDemand").innerText =
+    grid.demand;
+
+  document.getElementById("selectedSupply").innerText =
+    grid.supply;
+
+  document.getElementById("selectedShortage").innerText =
+    Math.round(grid.shortage_ratio * 100) + "%";
+
+  document.getElementById("selectedUncertainty").innerText =
+    Math.round(grid.uncertainty * 100) + "%";
+
+
+  // +30 MIN FORECAST
+  document.getElementById("forecastDemand").innerText =
+    grid.forecast_demand_30m;
+
+  document.getElementById("forecastSupply").innerText =
+    grid.forecast_supply_30m;
+
+  document.getElementById("forecastShortage").innerText =
+    Math.round(grid.forecast_shortage_ratio_30m * 100) + "%";
+
+
+  // SHORTAGE GRADIENT
+  const gradient =
+    Math.round(grid.shortage_gradient * 100);
+
+  const gradientElement =
+    document.getElementById("shortageGradient");
+
+  const gradientMessage =
+    document.getElementById("gradientMessage");
+
+
+  if (gradient > 0) {
+
+    gradientElement.innerText =
+      "▲ +" + gradient + "%p";
+
+    gradientMessage.innerText =
+      "수급 불균형 악화 예상";
+
+  } else if (gradient < 0) {
+
+    gradientElement.innerText =
+      "▼ " + gradient + "%p";
+
+    gradientMessage.innerText =
+      "수급 불균형 개선 예상";
+
+  } else {
+
+    gradientElement.innerText =
+      "→ 0%p";
+
+    gradientMessage.innerText =
+      "수급 상태 유지 예상";
+  }
+
+
+  // 30분 후 예측 기준 상태
+  const forecastShortage =
+    grid.forecast_shortage_ratio_30m;
+
+  let status = "STABLE";
+
+  if (forecastShortage >= 0.6) {
+    status = "CRITICAL";
+  } else if (forecastShortage >= 0.3) {
+    status = "WARNING";
+  }
+
+
+  // 기존 STATUS 표시 업데이트
+  const statusElement =
+    document.getElementById("selectedStatus");
+
+  statusElement.innerText = status;
+
+  statusElement.className =
+    "selected-status " + status;
+}
+
+window.addEventListener(
+  "DOMContentLoaded",
+  function() {
+    initializeLogisticsMap();
+    loadHeatmap();
+  }
+);
+
+function startVoiceInput() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  const voiceButton = document.getElementById("voiceButton");
+  const voiceStatus = document.getElementById("voiceStatus");
+  const spokenText = document.getElementById("spokenText");
+
+  if (!SpeechRecognition) {
+    voiceStatus.innerText =
+      "이 브라우저에서는 음성 입력을 사용할 수 없습니다. 텍스트 입력을 이용해주세요.";
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "ko-KR";
+  recognition.interimResults = false;
+  recognition.continuous = false;
+
+  recognition.onstart = function() {
+    voiceButton.innerText = "🔴 듣는 중...";
+    voiceButton.classList.add("listening");
+    voiceStatus.innerText = "현장 상황을 말씀해주세요.";
+  };
+
+  recognition.onresult = function(event) {
+    const transcript = event.results[0][0].transcript;
+
+    spokenText.value = transcript;
+    voiceStatus.innerText = "음성 인식 완료: " + transcript;
+
+    document.getElementById("result").style.display = "none";
+  };
+
+  recognition.onerror = function(event) {
+    voiceStatus.innerText = "음성 인식 오류: " + event.error;
+  };
+
+  recognition.onend = function() {
+    voiceButton.innerText = "🎙️ 음성 제보 시작";
+    voiceButton.classList.remove("listening");
+  };
+
+  recognition.start();
+}
+
+  function setExample(text) {
+    document.getElementById("spokenText").value = text;
+    document.getElementById("result").style.display = "none";
+  }
+
+
+  async function analyze() {
+
+    const button = document.getElementById("analyzeButton");
+    const errorBox = document.getElementById("errorBox");
+
+    button.disabled = true;
+    button.innerText = "현장정보 분석 중...";
+    errorBox.style.display = "none";
+
+let backendGridId = selectedGrid;
+
+if (selectedGrid.startsWith("TG_")) {
+  const parts = selectedGrid.split("_");
+
+  const row = parseInt(parts[1]);
+  const col = parseInt(parts[2]);
+
+  const anchorRow =
+    row < 17 ? 23 :
+    row < 34 ? 24 : 25;
+
+  const anchorCol =
+    col < 17 ? 17 :
+    col < 34 ? 18 : 19;
+
+  backendGridId =
+    `Grid_${anchorRow}_${anchorCol}`;
+}
+
+    const payload = {
+      driver_id: "DRIVER_8912",
+      grid_id: backendGridId,
+      spoken_text: document.getElementById("spokenText").value
+    };
+
+    try {
+
+      const response = await fetch("/api/v1/fusion/predict", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        throw new Error("서버 응답 오류: " + response.status);
+      }
+
+      const data = await response.json();
+
+	console.log("FUSION RESPONSE:", data);
+
+
+      // 추출된 현장정보
+      document.getElementById("delay").innerText =
+        data.extracted_delay_minutes + "분";
+
+      document.getElementById("dockIssue").innerText =
+        data.extracted_dock_issue ? "감지" : "없음";
+
+      document.getElementById("palletCount").innerText =
+        data.extracted_pallet_count + "개";
+
+
+      // 기존/보정 예측
+      document.getElementById("originalShortage").innerText =
+        Math.round(data.original_shortage_ratio * 100) + "%";
+
+      document.getElementById("correctedShortage").innerText =
+        Math.round(data.corrected_shortage_ratio * 100) + "%";
+
+      document.getElementById("uncertainty").innerText =
+        Math.round(data.uncertainty_reduced * 100) + "%p";
+
+      document.getElementById("reward").innerText =
+        data.driver_yield_reward.toLocaleString() + "원";
+
+
+      // 시스템 상태
+      const isCritical =
+        data.system_action.startsWith("CRITICAL_SHORTAGE");
+
+      const statusElement = document.getElementById("status");
+
+      if (isCritical) {
+        statusElement.innerText = "🚨 CRITICAL";
+        statusElement.className = "value danger";
+      } else {
+        statusElement.innerText = "✅ STABLE";
+        statusElement.className = "value success";
+      }
+
+
+      document.getElementById("action").innerText =
+        data.system_action
+          .replace("CRITICAL_SHORTAGE: ", "")
+          .replace("STABLE: ", "");
+
+
+      document.getElementById("result").style.display = "block";
+// 분석 결과를 현재 선택 Grid의 Heatmap 데이터에 즉시 반영
+const targetGrid = heatmapData.find(
+  grid => grid.grid_id === selectedGrid
+);
+
+if (targetGrid) {
+  targetGrid.shortage_ratio = data.corrected_shortage_ratio;
+
+  if (data.system_action.startsWith("CRITICAL_SHORTAGE")) {
+    targetGrid.status = "CRITICAL";
+  } else if (data.corrected_shortage_ratio >= 0.3) {
+    targetGrid.status = "WARNING";
+  } else {
+    targetGrid.status = "STABLE";
+  }
+
+  renderHeatmap();
+
+  const updatedGrid = {
+    ...targetGrid,
+    uncertainty:
+      Math.max(
+        0,
+        targetGrid.uncertainty - data.uncertainty_reduced
+      )
+  };
+
+  showGridDetails(updatedGrid);
+}
+    } catch (error) {
+
+      errorBox.innerText =
+        "분석 중 오류가 발생했습니다: " + error.message;
+
+      errorBox.style.display = "block";
+
+    } finally {
+
+      button.disabled = false;
+      button.innerText = "AI 분석 실행";
+    }
+  }
+</script>
+
+</body>
+</html>
